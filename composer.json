@@ -1,0 +1,14 @@
+{
+    "name": "ctp/challan-system",
+    "description": "City Traffic Police Faisalabad - Challan Performance Reporting System",
+    "type": "project",
+    "autoload": {
+        "psr-4": {
+            "App\\": "app/"
+        }
+    },
+    "require": {
+        "phpoffice/phpspreadsheet": "^5.9",
+        "dompdf/dompdf": "^3.1"
+    }
+}

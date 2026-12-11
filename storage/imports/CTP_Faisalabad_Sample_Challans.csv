@@ -1,0 +1,13 @@
+CITY TRAFFIC POLICE FAISALABAD — CHALLAN INGESTION FILE,,,,,,
+Note: Header row is located on Row 3. Data rows begin on Row 4.,,,,,,
+Challan Date,Warden Name,Sector,Vehicle Type,Payable Amount,PSID,Violation Type
+"05-09-2026","Muhammad Ali Raza","Gulberg / Canal Road","Auto Rickshaw",1000.00,"990010001","Signal Violation"
+"02-09-2026","Tariq Mehmood","Clock Tower / City Circle","Auto Rickshaw",1000.00,"990010002","Signal Violation"
+"02-09-2026","Muhammad Ali Raza","Clock Tower / City Circle","Car",1000.00,"990010003","Signal Violation"
+"03-09-2026","Usman Ghani","Peoples Colony","Motorcycle",1000.00,"990010004","Signal Violation"
+"02-09-2026","Muhammad Ali Raza","Gulberg / Canal Road","Auto Rickshaw",1000.00,"990010005","Signal Violation"
+"05-09-2026","Usman Ghani","Peoples Colony","Car",1000.00,"990010006","Signal Violation"
+"01-09-2026","Usman Ghani","Clock Tower / City Circle","Car",1000.00,"990010007","Signal Violation"
+"03-09-2026","Usman Ghani","Peoples Colony","Auto Rickshaw",1000.00,"990010008","Signal Violation"
+"02-09-2026","Usman Ghani","Gulberg / Canal Road","Motorcycle",1000.00,"990010009","Signal Violation"
+"02-09-2026","Muhammad Ali Raza","Gulberg / Canal Road","Motorcycle",1000.00,"990010010","Signal Violation"

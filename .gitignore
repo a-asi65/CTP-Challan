@@ -1,0 +1,27 @@
+# Composer dependencies
+/vendor/
+
+# Environment & sensitive database configuration
+/.env
+/config/database.php
+
+# Runtime storage (backups, logs, exports, uploaded operational data)
+/storage/backups/*.sql
+/storage/backups/*.sql.gz
+/storage/backups/*.zip
+/storage/uploads/*
+!/storage/uploads/.htaccess
+!/storage/uploads/.gitkeep
+/storage/exports/*
+!/storage/exports/.htaccess
+!/storage/exports/.gitkeep
+/storage/logs/*
+!/storage/logs/.htaccess
+!/storage/logs/.gitkeep
+
+# Temporary / scratch / debug files
+/scratch/
+/scratch_res.json
+/*.log
+.DS_Store
+Thumbs.db
