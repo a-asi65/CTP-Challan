@@ -747,6 +747,7 @@ document.addEventListener("DOMContentLoaded", function() {
                             const codes = data.matrix.codes;
                             const vehicles = data.matrix.vehicles;
                             const colTotals = data.matrix.col_totals || {};
+                            const colFineTotals = data.matrix.col_fine_totals || {};
                             const grandChallans = data.matrix.grand_total_challans || 0;
                             const grandAmount = data.matrix.grand_total_amount || 0;
 
@@ -785,7 +786,7 @@ document.addEventListener("DOMContentLoaded", function() {
                                     mHtml += `</tr>`;
                                 });
 
-                                // Footer Totals Row
+                                // Footer Totals Rows
                                 mHtml += `<tr class="table-secondary fw-bold">`;
                                 mHtml += `<td class="text-start">Total Challans</td>`;
                                 codes.forEach(c => {
@@ -798,10 +799,23 @@ document.addEventListener("DOMContentLoaded", function() {
                                     }
                                 });
 
-                                mHtml += `<td class="text-end bg-success text-white fw-bold">
+                                mHtml += `<td rowspan="2" class="text-end align-middle bg-success text-white fw-bold">
                                     ${grandChallans.toLocaleString()}
                                     <div class="small text-warning font-monospace" style="font-size: 0.72rem;">PKR ${grandAmount.toLocaleString(undefined, {minimumFractionDigits: 0, maximumFractionDigits: 0})}</div>
                                 </td>`;
+                                mHtml += `</tr>`;
+
+                                mHtml += `<tr class="table-warning fw-bold">`;
+                                mHtml += `<td class="text-start">Total Fine (PKR)</td>`;
+                                codes.forEach(c => {
+                                    const cNum = parseInt(c.code);
+                                    const colFine = (colFineTotals[cNum]) ? parseFloat(colFineTotals[cNum]) : 0;
+                                    if (colFine > 0) {
+                                        mHtml += `<td class="text-center text-dark fw-bold" style="font-size: 0.72rem;">${colFine.toLocaleString(undefined, {maximumFractionDigits: 0})}</td>`;
+                                    } else {
+                                        mHtml += `<td class="text-muted opacity-50">-</td>`;
+                                    }
+                                });
                                 mHtml += `</tr>`;
                             }
 

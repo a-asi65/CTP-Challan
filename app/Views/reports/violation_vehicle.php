@@ -5,6 +5,7 @@ $matrix = $matrix ?? [];
 $codes = $matrix['codes'] ?? [];
 $vehicles = $matrix['vehicles'] ?? [];
 $colTotals = $matrix['col_totals'] ?? [];
+$colFineTotals = $matrix['col_fine_totals'] ?? [];
 $grandTotalChallans = $matrix['grand_total_challans'] ?? 0;
 $grandTotalAmount = $matrix['grand_total_amount'] ?? 0.00;
 
@@ -310,7 +311,7 @@ if (!empty($selectedSectorId)) $pdfExportParams .= "&sector_id=" . (int)$selecte
                 </tbody>
                 <tfoot class="table-light fw-bold sticky-bottom" id="matrixTableFoot">
                     <tr>
-                        <td colspan="2" class="text-start bg-dark text-white fw-bold">Column Totals (Per Code)</td>
+                        <td colspan="2" class="text-start bg-dark text-white fw-bold">Column Totals (Challans)</td>
                         <?php foreach ($codes as $c): ?>
                             <?php 
                             $cNum = (int)$c['code'];
@@ -322,6 +323,24 @@ if (!empty($selectedSectorId)) $pdfExportParams .= "&sector_id=" . (int)$selecte
                         <?php endforeach; ?>
                         <td class="text-center bg-success text-white fs-6 font-monospace" id="footGrandChallans">
                             <?= number_format($grandTotalChallans) ?>
+                        </td>
+                        <td class="text-end bg-dark text-white font-monospace fs-7">
+                            -
+                        </td>
+                    </tr>
+                    <tr>
+                        <td colspan="2" class="text-start bg-secondary text-white fw-bold">Column Total Fine (PKR)</td>
+                        <?php foreach ($codes as $c): ?>
+                            <?php 
+                            $cNum = (int)$c['code'];
+                            $colFine = (float)($colFineTotals[$cNum] ?? 0.00);
+                            ?>
+                            <td class="text-center bg-secondary text-white font-monospace small" title="Code #<?= $cNum ?> Total Fine: PKR <?= number_format($colFine, 2) ?>">
+                                <?= $colFine > 0 ? number_format($colFine, 0) : '-' ?>
+                            </td>
+                        <?php endforeach; ?>
+                        <td class="text-center bg-secondary text-white font-monospace">
+                            -
                         </td>
                         <td class="text-end bg-primary text-white font-monospace fs-7" id="footGrandAmount">
                             PKR <?= number_format($grandTotalAmount, 2) ?>
