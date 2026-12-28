@@ -18,6 +18,7 @@
         
         .row-total-cell { background: #e8f5e9; font-weight: bold; color: #1b5e20; }
         .col-total-row th, .col-total-row td { background: #1b5e20; color: white; font-weight: bold; }
+        .col-fine-row th, .col-fine-row td { background: #343a40; color: #ffecb3; font-weight: bold; font-size: 6px; }
         .grand-total-cell { background: #0d47a1; color: white; font-weight: bold; }
         .val-zero { color: #ccc; }
         .val-active { color: #000; font-weight: bold; }
@@ -32,6 +33,7 @@
         $codes = $matrix['codes'] ?? [];
         $vehicles = $matrix['vehicles'] ?? [];
         $colTotals = $matrix['col_totals'] ?? [];
+        $colFineTotals = $matrix['col_fine_totals'] ?? [];
         $grandTotalChallans = $matrix['grand_total_challans'] ?? 0;
         $grandTotalAmount = $matrix['grand_total_amount'] ?? 0.00;
         $filters = $matrix['filters'] ?? [];
@@ -89,13 +91,24 @@
                     $ct = (int)($colTotals[$cCode] ?? 0);
                 ?>
                     <td>
-                        <?= number_format($ct) ?>
+                        <?= $ct > 0 ? number_format($ct) : '-' ?>
                     </td>
                 <?php endforeach; ?>
-                <td class="grand-total-cell">
+                <td class="grand-total-cell" rowspan="2" style="vertical-align: middle;">
                     <?= number_format($grandTotalChallans) ?>
                     <span class="amt-sub" style="color: #e3f2fd;">Rs.<?= number_format($grandTotalAmount) ?></span>
                 </td>
+            </tr>
+            <tr class="col-fine-row">
+                <td style="text-align: left; padding-left: 4px;">Total Fine (PKR)</td>
+                <?php foreach ($codes as $vc): 
+                    $cCode = (int)$vc['code'];
+                    $cf = (float)($colFineTotals[$cCode] ?? 0.00);
+                ?>
+                    <td>
+                        <?= $cf > 0 ? number_format($cf) : '-' ?>
+                    </td>
+                <?php endforeach; ?>
             </tr>
         </tbody>
     </table>

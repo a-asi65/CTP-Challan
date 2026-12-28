@@ -330,6 +330,7 @@ class ExportService
         $codes     = $matrixData['codes'] ?? $matrixData['master_codes'] ?? [];
         $vehicles  = $matrixData['vehicles'] ?? [];
         $colTotals = $matrixData['col_totals'] ?? [];
+        $colFineTotals = $matrixData['col_fine_totals'] ?? [];
         $grandTotalChallans = $matrixData['grand_total_challans'] ?? 0;
         $grandTotalAmount   = $matrixData['grand_total_amount'] ?? 0.00;
 
@@ -425,8 +426,8 @@ class ExportService
             $rowNum++;
         }
 
-        // Grand Total Row
-        $sheet->setCellValue("A{$rowNum}", 'GRAND TOTAL');
+        // Grand Total Challans Row
+        $sheet->setCellValue("A{$rowNum}", 'COLUMN TOTALS (CHALLANS)');
         $sheet->mergeCells("A{$rowNum}:B{$rowNum}");
         $sheet->getStyle("A{$rowNum}")->getFont()->setBold(true);
         $sheet->getStyle("A{$rowNum}")->getAlignment()->setHorizontal(Alignment::HORIZONTAL_RIGHT);
@@ -446,17 +447,52 @@ class ExportService
         $aL = \PhpOffice\PhpSpreadsheet\Cell\Coordinate::stringFromColumnIndex($cIdx);
 
         $sheet->setCellValue($tL . $rowNum, $grandTotalChallans);
-        $sheet->setCellValue($aL . $rowNum, $grandTotalAmount);
+        $sheet->setCellValue($aL . $rowNum, '-');
 
         $sheet->getStyle($tL . $rowNum)->getFont()->setBold(true);
+        $sheet->getStyle($tL . $rowNum)->getAlignment()->setHorizontal(Alignment::HORIZONTAL_CENTER);
+        $sheet->getStyle($aL . $rowNum)->getAlignment()->setHorizontal(Alignment::HORIZONTAL_RIGHT);
+
+        // Format Grand Total Challans Row background
+        $totalRange = "A{$rowNum}:{$lastCol}{$rowNum}";
+        $sheet->getStyle($totalRange)->getFill()->setFillType(Fill::FILL_SOLID)->getStartColor()->setRGB('E9ECEF');
+
+        // Column Total Fine (PKR) Row
+        $rowNum++;
+        $sheet->setCellValue("A{$rowNum}", 'COLUMN TOTAL FINE (PKR)');
+        $sheet->mergeCells("A{$rowNum}:B{$rowNum}");
+        $sheet->getStyle("A{$rowNum}")->getFont()->setBold(true);
+        $sheet->getStyle("A{$rowNum}")->getAlignment()->setHorizontal(Alignment::HORIZONTAL_RIGHT);
+
+        $cIdx = 3;
+        foreach ($codes as $c) {
+            $cNum = (int)$c['code'];
+            $cL = \PhpOffice\PhpSpreadsheet\Cell\Coordinate::stringFromColumnIndex($cIdx);
+            $fineTot = (float)($colFineTotals[$cNum] ?? 0.00);
+            if ($fineTot > 0) {
+                $sheet->setCellValue($cL . $rowNum, $fineTot);
+                $sheet->getStyle($cL . $rowNum)->getNumberFormat()->setFormatCode('#,##0');
+            } else {
+                $sheet->setCellValue($cL . $rowNum, '-');
+            }
+            $sheet->getStyle($cL . $rowNum)->getFont()->setBold(true);
+            $sheet->getStyle($cL . $rowNum)->getAlignment()->setHorizontal(Alignment::HORIZONTAL_CENTER);
+            $cIdx++;
+        }
+
+        $tL = \PhpOffice\PhpSpreadsheet\Cell\Coordinate::stringFromColumnIndex($cIdx++);
+        $aL = \PhpOffice\PhpSpreadsheet\Cell\Coordinate::stringFromColumnIndex($cIdx);
+
+        $sheet->setCellValue($tL . $rowNum, '-');
+        $sheet->setCellValue($aL . $rowNum, $grandTotalAmount);
+
         $sheet->getStyle($tL . $rowNum)->getAlignment()->setHorizontal(Alignment::HORIZONTAL_CENTER);
         $sheet->getStyle($aL . $rowNum)->getFont()->setBold(true);
         $sheet->getStyle($aL . $rowNum)->getNumberFormat()->setFormatCode('#,##0.00');
         $sheet->getStyle($aL . $rowNum)->getAlignment()->setHorizontal(Alignment::HORIZONTAL_RIGHT);
 
-        // Format Grand Total Row background
-        $totalRange = "A{$rowNum}:{$lastCol}{$rowNum}";
-        $sheet->getStyle($totalRange)->getFill()->setFillType(Fill::FILL_SOLID)->getStartColor()->setRGB('E9ECEF');
+        $fineTotalRange = "A{$rowNum}:{$lastCol}{$rowNum}";
+        $sheet->getStyle($fineTotalRange)->getFill()->setFillType(Fill::FILL_SOLID)->getStartColor()->setRGB('FFF3CD');
 
         // Apply Borders to Main Matrix Table
         $tableRange = "A5:{$lastCol}{$rowNum}";
@@ -479,7 +515,7 @@ class ExportService
         $legendStartRow = $rowNum;
 
         $sheet->setCellValue("A{$rowNum}", 'VIOLATION CODES REFERENCE LEGEND');
-        $sheet->mergeCells("A{$rowNum}:D{$rowNum}");
+        $sheet->mergeCells("A{$rowNum}:E{$rowNum}");
         $sheet->getStyle("A{$rowNum}")->getFont()->setBold(true)->setSize(11)->setColor(new \PhpOffice\PhpSpreadsheet\Style\Color('004B23'));
 
         $rowNum++;
@@ -488,17 +524,20 @@ class ExportService
         $sheet->setCellValue("C{$rowNum}", '');
         $sheet->mergeCells("B{$rowNum}:C{$rowNum}");
         $sheet->setCellValue("D{$rowNum}", 'Total Count');
+        $sheet->setCellValue("E{$rowNum}", 'Total Fine (PKR)');
         
         $this->styleHeaderCell($sheet, "A{$rowNum}");
         $this->styleHeaderCell($sheet, "B{$rowNum}");
         $this->styleHeaderCell($sheet, "C{$rowNum}");
         $this->styleHeaderCell($sheet, "D{$rowNum}");
+        $this->styleHeaderCell($sheet, "E{$rowNum}");
 
         $rowNum++;
         foreach ($codes as $c) {
             $cNum  = (int)$c['code'];
             $cName = $c['name'] ?? "Violation Code #{$cNum}";
             $cTot  = $colTotals[$cNum] ?? 0;
+            $cFine = (float)($colFineTotals[$cNum] ?? 0.00);
 
             $sheet->setCellValue("A{$rowNum}", "Code #" . $cNum);
             $sheet->getStyle("A{$rowNum}")->getAlignment()->setHorizontal(Alignment::HORIZONTAL_CENTER);
@@ -511,11 +550,16 @@ class ExportService
             $sheet->getStyle("D{$rowNum}")->getAlignment()->setHorizontal(Alignment::HORIZONTAL_CENTER);
             $sheet->getStyle("D{$rowNum}")->getFont()->setBold(true);
 
+            $sheet->setCellValue("E{$rowNum}", $cFine);
+            $sheet->getStyle("E{$rowNum}")->getNumberFormat()->setFormatCode('#,##0.00');
+            $sheet->getStyle("E{$rowNum}")->getAlignment()->setHorizontal(Alignment::HORIZONTAL_RIGHT);
+            $sheet->getStyle("E{$rowNum}")->getFont()->setBold(true);
+
             $rowNum++;
         }
 
         $legendEndRow = $rowNum - 1;
-        $legendRange = "A{$legendStartRow}:D{$legendEndRow}";
+        $legendRange = "A{$legendStartRow}:E{$legendEndRow}";
         $sheet->getStyle($legendRange)->getBorders()->getAllBorders()->setBorderStyle(Border::BORDER_THIN)->setColor(new \PhpOffice\PhpSpreadsheet\Style\Color('CCCCCC'));
 
         // ==========================================
@@ -524,12 +568,12 @@ class ExportService
         $legendSheet = $spreadsheet->createSheet();
         $legendSheet->setTitle('Violation Codes Reference');
 
-        $legendSheet->mergeCells("A1:D1");
+        $legendSheet->mergeCells("A1:E1");
         $legendSheet->setCellValue('A1', 'CITY TRAFFIC POLICE FAISALABAD');
         $legendSheet->getStyle('A1')->getFont()->setBold(true)->setSize(14)->setColor(new \PhpOffice\PhpSpreadsheet\Style\Color('004B23'));
         $legendSheet->getStyle('A1')->getAlignment()->setHorizontal(Alignment::HORIZONTAL_CENTER);
 
-        $legendSheet->mergeCells("A2:D2");
+        $legendSheet->mergeCells("A2:E2");
         $legendSheet->setCellValue('A2', 'VIOLATION CODES MASTER REFERENCE LEGEND');
         $legendSheet->getStyle('A2')->getFont()->setBold(true)->setSize(11);
         $legendSheet->getStyle('A2')->getAlignment()->setHorizontal(Alignment::HORIZONTAL_CENTER);
@@ -538,11 +582,13 @@ class ExportService
         $legendSheet->setCellValue('B4', 'Code #');
         $legendSheet->setCellValue('C4', 'Violation Offense / Description');
         $legendSheet->setCellValue('D4', 'Total Violations in Period');
+        $legendSheet->setCellValue('E4', 'Total Fine (PKR)');
 
         $this->styleHeaderCell($legendSheet, 'A4');
         $this->styleHeaderCell($legendSheet, 'B4');
         $this->styleHeaderCell($legendSheet, 'C4');
         $this->styleHeaderCell($legendSheet, 'D4');
+        $this->styleHeaderCell($legendSheet, 'E4');
 
         $lRow = 5;
         $lSr = 1;
@@ -550,16 +596,20 @@ class ExportService
             $cNum  = (int)$c['code'];
             $cName = $c['name'] ?? "Violation Code #{$cNum}";
             $cTot  = $colTotals[$cNum] ?? 0;
+            $cFine = (float)($colFineTotals[$cNum] ?? 0.00);
 
             $legendSheet->setCellValue("A{$lRow}", $lSr++);
             $legendSheet->setCellValue("B{$lRow}", "Code #" . $cNum);
             $legendSheet->setCellValue("C{$lRow}", $cName);
             $legendSheet->setCellValue("D{$lRow}", $cTot);
+            $legendSheet->setCellValue("E{$lRow}", $cFine);
 
             $legendSheet->getStyle("A{$lRow}")->getAlignment()->setHorizontal(Alignment::HORIZONTAL_CENTER);
             $legendSheet->getStyle("B{$lRow}")->getAlignment()->setHorizontal(Alignment::HORIZONTAL_CENTER);
             $legendSheet->getStyle("B{$lRow}")->getFont()->setBold(true);
             $legendSheet->getStyle("D{$lRow}")->getAlignment()->setHorizontal(Alignment::HORIZONTAL_CENTER);
+            $legendSheet->getStyle("E{$lRow}")->getNumberFormat()->setFormatCode('#,##0.00');
+            $legendSheet->getStyle("E{$lRow}")->getAlignment()->setHorizontal(Alignment::HORIZONTAL_RIGHT);
 
             $lRow++;
         }
@@ -569,6 +619,7 @@ class ExportService
         $legendSheet->getColumnDimension('B')->setWidth(15);
         $legendSheet->getColumnDimension('C')->setWidth(55);
         $legendSheet->getColumnDimension('D')->setWidth(25);
+        $legendSheet->getColumnDimension('E')->setWidth(20);
 
         // Activate matrix sheet as first tab
         $spreadsheet->setActiveSheetIndex(0);

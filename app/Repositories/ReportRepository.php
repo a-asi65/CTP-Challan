@@ -1710,12 +1710,14 @@ class ReportRepository
                        ORDER BY cnt DESC";
         $vTotalsRecords = Database::query($vTotalsSql, $params);
 
-        // Organize matrix cells: [vehicle_type][code] => count
+        // Organize matrix cells: [vehicle_type][code] => count and fine amount
         $matrixMap = [];
+        $matrixFineMap = [];
         foreach ($matrixRows as $r) {
             $vType = $r['vehicle_type'] ?: 'General';
             $cNum  = (int)$r['code_number'];
-            $matrixMap[$vType][$cNum] = (int)$r['challan_count'];
+            $matrixMap[$vType][$cNum]     = (int)$r['challan_count'];
+            $matrixFineMap[$vType][$cNum] = (float)$r['total_amount'];
         }
 
         // Distinct list of vehicles found in dataset (plus any registered vehicle totals)
@@ -1743,8 +1745,11 @@ class ReportRepository
         // Build vehicles array with codes breakdown
         $vehicles = [];
         $colTotals = [];
+        $colFineTotals = [];
         foreach ($masterCodes as $mc) {
-            $colTotals[(int)$mc['code']] = 0;
+            $cNum = (int)$mc['code'];
+            $colTotals[$cNum] = 0;
+            $colFineTotals[$cNum] = 0.00;
         }
 
         $grandTotalChallans = 0;
@@ -1752,12 +1757,16 @@ class ReportRepository
 
         foreach ($vehicleTypesMap as $vType => $info) {
             $codeCounts = [];
+            $codeFines = [];
             $rowChallanSum = 0;
             foreach ($masterCodes as $mc) {
                 $cNum = (int)$mc['code'];
                 $cnt = $matrixMap[$vType][$cNum] ?? 0;
+                $amt = $matrixFineMap[$vType][$cNum] ?? 0.00;
                 $codeCounts[$cNum] = $cnt;
-                $colTotals[$cNum] += $cnt;
+                $codeFines[$cNum]  = $amt;
+                $colTotals[$cNum]     += $cnt;
+                $colFineTotals[$cNum] += $amt;
                 $rowChallanSum += $cnt;
             }
 
@@ -1769,6 +1778,7 @@ class ReportRepository
                 'total_challans' => $finalChallans,
                 'total_amount'   => $info['total_amount'],
                 'code_counts'    => $codeCounts,
+                'code_fines'     => $codeFines,
             ];
 
             $grandTotalChallans += $finalChallans;
@@ -1803,6 +1813,7 @@ class ReportRepository
             'codes'                => $masterCodes,
             'vehicles'             => $vehicles,
             'col_totals'           => $colTotals,
+            'col_fine_totals'      => $colFineTotals,
             'grand_total_challans' => $grandTotalChallans,
             'grand_total_amount'   => $grandTotalAmount,
             'filters'              => [

@@ -716,6 +716,7 @@ document.addEventListener("DOMContentLoaded", function() {
             const codes = data.codes || [];
             const vehicles = data.vehicles || [];
             const colTotals = data.col_totals || {};
+            const colFineTotals = data.col_fine_totals || {};
             const grandChallans = parseInt(data.grand_total_challans) || 0;
             const grandFine = parseFloat(data.grand_total_amount) || 0.00;
 
@@ -788,7 +789,7 @@ document.addEventListener("DOMContentLoaded", function() {
             // Build Table Footer
             let tfootHtml = `
                 <tr>
-                    <td colspan="2" class="text-start bg-dark text-white fw-bold">Column Totals (Per Code)</td>
+                    <td colspan="2" class="text-start bg-dark text-white fw-bold">Column Totals (Challans)</td>
             `;
             codes.forEach(c => {
                 const cSum = parseInt(colTotals[c.code]) || 0;
@@ -796,6 +797,17 @@ document.addEventListener("DOMContentLoaded", function() {
             });
             tfootHtml += `
                     <td class="text-center bg-success text-white fs-6 font-monospace">${grandChallans.toLocaleString()}</td>
+                    <td class="text-end bg-dark text-white font-monospace fs-7">-</td>
+                </tr>
+                <tr>
+                    <td colspan="2" class="text-start bg-secondary text-white fw-bold">Column Total Fine (PKR)</td>
+            `;
+            codes.forEach(c => {
+                const cFine = parseFloat(colFineTotals[c.code]) || 0;
+                tfootHtml += `<td class="text-center bg-secondary text-white font-monospace small">${cFine > 0 ? cFine.toLocaleString(undefined, {maximumFractionDigits: 0}) : '-'}</td>`;
+            });
+            tfootHtml += `
+                    <td class="text-center bg-secondary text-white font-monospace">-</td>
                     <td class="text-end bg-primary text-white font-monospace fs-7">PKR ${grandFine.toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2})}</td>
                 </tr>
             `;
